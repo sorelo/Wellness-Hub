@@ -1,0 +1,27 @@
+## Build results & IDE
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.iml
+TestResults/
+
+## Local runtime data & Docker volumes
+WellnessHub/App_Data/
+*.db
+*.db-shm
+*.db-wal
+deploy/database/
+*.eml
+
+## Reference archives & temporary artifacts
+*.zip
+*.rar
+*.pdf
