@@ -312,6 +312,39 @@ footer {
   margin-top: auto;
 }
 
+/* Adaptare previzualizare raport HTML la tema intunecata */
+[data-bs-theme="dark"] .wh-report {
+  color: var(--wh-text) !important;
+}
+
+[data-bs-theme="dark"] .wh-report-alert {
+  background: var(--wh-surface-2) !important;
+  color: var(--wh-text) !important;
+}
+
+[data-bs-theme="dark"] .wh-report-card {
+  background: var(--wh-surface-2) !important;
+  border: 1px solid var(--wh-border);
+}
+
+[data-bs-theme="dark"] .wh-report-value {
+  color: var(--wh-text) !important;
+}
+
+[data-bs-theme="dark"] .wh-report-muted {
+  color: var(--wh-muted) !important;
+}
+
+[data-bs-theme="dark"] .wh-report-track {
+  background: var(--wh-progress-bg) !important;
+}
+
+[data-bs-theme="dark"] .wh-report-table th,
+[data-bs-theme="dark"] .wh-report-table td {
+  color: var(--wh-text) !important;
+  border-bottom-color: var(--wh-border) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

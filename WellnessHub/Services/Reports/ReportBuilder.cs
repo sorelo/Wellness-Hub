@@ -42,7 +42,7 @@ public class ReportBuilder
     {
         static string E(string s) => WebUtility.HtmlEncode(s);
         var sb = new StringBuilder();
-        sb.Append("<div style=\"font-family:'Segoe UI',Arial,sans-serif;max-width:680px;margin:0 auto;color:#1f2937\">");
+        sb.Append("<div class=\"wh-report\" style=\"font-family:'Segoe UI',Arial,sans-serif;max-width:680px;margin:0 auto;color:#1f2937\">");
         foreach (var block in _blocks)
         {
             switch (block)
@@ -60,16 +60,16 @@ public class ReportBuilder
                     sb.Append($"<p style=\"line-height:1.6\">{E(p.Text)}</p>");
                     break;
                 case AlertBlock a:
-                    sb.Append($"<div style=\"border-left:4px solid {a.Color};background:#f9fafb;padding:12px 16px;border-radius:8px;margin:8px 0\">{E(a.Text)}</div>");
+                    sb.Append($"<div class=\"wh-report-alert\" style=\"border-left:4px solid {a.Color};background:#f9fafb;padding:12px 16px;border-radius:8px;margin:8px 0\">{E(a.Text)}</div>");
                     break;
                 case MetricsBlock m:
                     sb.Append("<table style=\"width:100%;border-collapse:separate;border-spacing:8px\"><tr>");
                     foreach (var (label, value, hint) in m.Items)
                     {
-                        sb.Append("<td style=\"background:#f3f4f6;border-radius:12px;padding:12px;text-align:center;vertical-align:top\">")
-                          .Append($"<div style=\"font-size:12px;color:#6b7280;text-transform:uppercase\">{E(label)}</div>")
-                          .Append($"<div style=\"font-size:22px;font-weight:700;color:#111827\">{E(value)}</div>");
-                        if (hint is not null) sb.Append($"<div style=\"font-size:12px;color:#6b7280\">{E(hint)}</div>");
+                        sb.Append("<td class=\"wh-report-card\" style=\"background:#f3f4f6;border-radius:12px;padding:12px;text-align:center;vertical-align:top\">")
+                          .Append($"<div class=\"wh-report-muted\" style=\"font-size:12px;color:#6b7280;text-transform:uppercase\">{E(label)}</div>")
+                          .Append($"<div class=\"wh-report-value\" style=\"font-size:22px;font-weight:700;color:#111827\">{E(value)}</div>");
+                        if (hint is not null) sb.Append($"<div class=\"wh-report-muted\" style=\"font-size:12px;color:#6b7280\">{E(hint)}</div>");
                         sb.Append("</td>");
                     }
                     sb.Append("</tr></table>");
@@ -78,10 +78,10 @@ public class ReportBuilder
                     var pct = pr.Max <= 0 ? 0 : Math.Min(100, pr.Value * 100 / pr.Max);
                     var color = pr.Value > pr.Max * 1.05 ? "#ef4444" : _accent;
                     sb.Append($"<div style=\"margin:8px 0\"><div style=\"display:flex;justify-content:space-between;font-size:14px\"><span>{E(pr.Label)}</span><span><b>{pr.Value:0}</b> / {pr.Max:0} {E(pr.Unit)}</span></div>")
-                      .Append($"<div style=\"background:#e5e7eb;border-radius:99px;height:10px;overflow:hidden\"><div style=\"width:{pct:0}%;background:{color};height:10px\"></div></div></div>");
+                      .Append($"<div class=\"wh-report-track\" style=\"background:#e5e7eb;border-radius:99px;height:10px;overflow:hidden\"><div style=\"width:{pct:0}%;background:{color};height:10px\"></div></div></div>");
                     break;
                 case TableBlock tb:
-                    sb.Append("<table style=\"width:100%;border-collapse:collapse;font-size:14px;margin:8px 0\"><thead><tr>");
+                    sb.Append("<table class=\"wh-report-table\" style=\"width:100%;border-collapse:collapse;font-size:14px;margin:8px 0\"><thead><tr>");
                     foreach (var header in tb.Headers)
                         sb.Append($"<th style=\"text-align:left;padding:8px;border-bottom:2px solid {_accent}\">{E(header)}</th>");
                     sb.Append("</tr></thead><tbody>");
