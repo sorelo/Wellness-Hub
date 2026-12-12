@@ -1,0 +1,36 @@
+services:
+  wellnesshub-db:
+    image: postgres:17-alpine
+    container_name: wellnesshub-db
+    environment:
+      POSTGRES_USER: "wellnesshub"
+      POSTGRES_PASSWORD: "wellnesshub"
+      POSTGRES_DB: "wellnesshub"
+    ports:
+      - "15432:5432"
+    volumes:
+      - ./database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wellnesshub -d wellnesshub"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  wellnesshub-web:
+    build:
+      context: ..
+      dockerfile: WellnessHub/Dockerfile
+    image: wellnesshub:latest
+    container_name: wellnesshub-web
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_URLS: "http://+:8080"
+      Database__Provider: "Postgres"
+      ConnectionStrings__Postgres: "Host=wellnesshub-db;Port=5432;Database=wellnesshub;Username=wellnesshub;Password=wellnesshub"
+    ports:
+      - "8080:8080"
+    depends_on:
+      wellnesshub-db:
+        condition: service_healthy
+    restart: unless-stopped
