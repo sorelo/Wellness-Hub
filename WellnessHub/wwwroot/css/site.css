@@ -1,0 +1,330 @@
+:root {
+  /* Tema deschisa */
+  --wh-bg: #fafafa;
+  --wh-surface: #ffffff;
+  --wh-surface-2: #f4f4f5;
+  --wh-navbar-bg: rgba(250, 250, 250, 0.85);
+  --wh-border: #e4e4e7;
+  --wh-border-hover: #d4d4d8;
+  --wh-text: #18181b;
+  --wh-muted: #52525b;
+  --wh-accent: #059669;
+  --wh-accent-soft: rgba(5, 150, 105, 0.1);
+  --wh-progress-bg: #e4e4e7;
+  --wh-hover-bg: #f4f4f5;
+  --wh-ring-track: #e4e4e7;
+  --wh-radius: 12px;
+}
+
+[data-bs-theme="dark"] {
+  /* Tema intunecata */
+  --wh-bg: #09090b;
+  --wh-surface: #111114;
+  --wh-surface-2: #18181b;
+  --wh-navbar-bg: rgba(9, 9, 11, 0.85);
+  --wh-border: rgba(255, 255, 255, 0.08);
+  --wh-border-hover: rgba(255, 255, 255, 0.18);
+  --wh-text: #f4f4f5;
+  --wh-muted: #a1a1aa;
+  --wh-accent: #10b981;
+  --wh-accent-soft: rgba(16, 185, 129, 0.14);
+  --wh-progress-bg: rgba(255, 255, 255, 0.08);
+  --wh-hover-bg: #18181b;
+  --wh-ring-track: rgba(255, 255, 255, 0.1);
+}
+
+:focus-visible {
+  outline: 2px solid var(--wh-accent) !important;
+  outline-offset: 2px;
+}
+
+.wh-color-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 0.9rem;
+  border: 2px solid transparent;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.wh-color-swatch i {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.wh-color-radio:checked + .wh-color-swatch {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 2px var(--wh-surface), 0 0 0 4px var(--wh-text);
+}
+
+.wh-color-radio:checked + .wh-color-swatch i {
+  opacity: 1;
+}
+
+.wh-color-radio:focus-visible + .wh-color-swatch {
+  outline: 2px solid var(--wh-accent);
+  outline-offset: 4px;
+}
+
+body {
+  background-color: var(--wh-bg);
+  color: var(--wh-text);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Aliniere tabulara pentru valori numerice */
+.wh-num, .wh-stat-value, .table td, .badge {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bara de navigare */
+.wh-navbar {
+  background: var(--wh-navbar-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--wh-border);
+}
+
+.wh-brand {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--wh-text) !important;
+}
+
+.wh-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--wh-accent);
+  box-shadow: 0 0 0 3px var(--wh-accent-soft);
+  display: inline-block;
+}
+
+.nav-link {
+  color: var(--wh-muted) !important;
+  font-size: 0.9rem;
+  transition: color 0.15s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--wh-text) !important;
+}
+
+.nav-link.active {
+  font-weight: 600;
+}
+
+/* Carduri */
+.wh-card {
+  background: var(--wh-surface);
+  color: var(--wh-text);
+  border: 1px solid var(--wh-border);
+  border-radius: var(--wh-radius);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.wh-card:hover {
+  border-color: var(--wh-border-hover);
+}
+
+.wh-footer {
+  background: var(--wh-surface);
+  border-color: var(--wh-border) !important;
+}
+
+/* Zona principala dashboard */
+.wh-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--wh-surface);
+  color: var(--wh-text);
+  border: 1px solid var(--wh-border);
+  border-radius: 16px;
+}
+
+.wh-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(600px circle at 12% 20%, var(--wh-accent-soft), transparent 60%);
+  pointer-events: none;
+}
+
+.wh-hero-badge {
+  background: var(--wh-surface-2);
+  color: var(--wh-text);
+  border: 1px solid var(--wh-border);
+  font-weight: 500;
+  font-size: 0.78rem;
+}
+
+.wh-hero-stat {
+  background: var(--wh-surface-2);
+  color: var(--wh-text);
+  border: 1px solid var(--wh-border);
+}
+
+.wh-stat-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--wh-muted);
+  font-weight: 600;
+}
+
+.wh-stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* Inel progres calorii */
+.wh-svg-ring {
+  position: relative;
+  width: 152px;
+  height: 152px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wh-svg-ring svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.wh-ring-track {
+  fill: none;
+  stroke: var(--wh-ring-track);
+  stroke-width: 10;
+}
+
+.wh-ring-progress {
+  fill: none;
+  stroke: var(--wh-accent);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke 0.25s ease;
+}
+
+.wh-ring-progress.is-over {
+  stroke: #ef4444;
+}
+
+.wh-ring-center {
+  position: absolute;
+  text-align: center;
+}
+
+.wh-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.wh-avatar-lg {
+  width: 60px;
+  height: 60px;
+  font-size: 1.25rem;
+}
+
+.wh-autocomplete-list {
+  position: absolute;
+  z-index: 1055;
+  left: 0;
+  right: 0;
+  top: 100%;
+  max-height: 280px;
+  overflow-y: auto;
+  background: var(--wh-surface);
+  color: var(--wh-text);
+  border: 1px solid var(--wh-border);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+}
+
+.wh-autocomplete-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--wh-text);
+  text-align: left;
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+  border-bottom: 1px solid var(--wh-border);
+  transition: background-color 0.12s ease;
+}
+
+.wh-autocomplete-item:hover,
+.wh-autocomplete-item:focus-visible {
+  background: var(--wh-hover-bg);
+}
+
+.wh-profile-card {
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.wh-profile-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--wh-border-hover);
+}
+
+/* Efect apasare butoane */
+.btn {
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.progress {
+  border-radius: 99px;
+  background-color: var(--wh-progress-bg);
+}
+
+.progress-bar {
+  border-radius: 99px;
+}
+
+footer {
+  margin-top: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print, header, footer {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+}

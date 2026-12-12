@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <RootNamespace>WellnessHub</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Baza de date implicita: SQLite (un singur fisier local, nu necesita instalare) -->
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
+        <!-- Optional: PostgreSQL (ca in laborator, cu docker-compose) -->
+        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Fisierele de date initiale (alimente, exercitii) sunt copiate langa executabil -->
+        <None Update="SeedData\**\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,64 @@
+@model LoginModel
+@{
+    ViewData["Title"] = "Autentificare";
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="wh-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10 text-success mb-3" style="width:64px;height:64px">
+                    <i class="bi bi-heart-pulse-fill fs-2"></i>
+                </div>
+                <h1 class="h3 fw-bold mb-1">Wellness Hub</h1>
+                <p class="text-muted small mb-0">Monitorizare nutriție, sport, hidratare și stare de bine</p>
+            </div>
+
+            <form asp-action="Login" method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label small fw-semibold"></label>
+                    <input asp-for="Email" class="form-control" placeholder="ex: nume@email.ro" autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label small fw-semibold"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label small"></label>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-semibold">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Intră în cont
+                </button>
+            </form>
+
+            <div class="my-3 text-center text-muted small">sau</div>
+
+            <form asp-action="DemoLogin" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-primary w-100 rounded-pill py-2">
+                    <i class="bi bi-stars me-1"></i> Încearcă contul demo (demo@wellnesshub.ro)
+                </button>
+            </form>
+
+            <div class="text-center mt-4 small">
+                Nu ai cont? <a asp-action="Register" class="fw-semibold text-success text-decoration-none">Creează unul gratuit</a>
+            </div>
+            <p class="text-muted text-center mt-3 mb-0" style="font-size:0.75rem">
+                Scop informativ și educațional; nu înlocuiește sfatul medical profesionist.
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

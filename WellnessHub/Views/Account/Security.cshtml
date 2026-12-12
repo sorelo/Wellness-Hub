@@ -1,0 +1,51 @@
+@model ChangePasswordModel
+@{
+    ViewData["Title"] = "Securitate cont";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="wh-card p-4">
+            <h1 class="h4 fw-bold mb-1">Schimbă parola</h1>
+            <p class="text-muted small mb-4">Actualizează parola contului curent.</p>
+
+            <form asp-action="Security" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                <div class="mb-3">
+                    <label asp-for="CurrentPassword" class="form-label small fw-semibold"></label>
+                    <input asp-for="CurrentPassword" class="form-control" />
+                    <span asp-validation-for="CurrentPassword" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="NewPassword" class="form-label small fw-semibold"></label>
+                    <input asp-for="NewPassword" class="form-control" />
+                    <span asp-validation-for="NewPassword" class="text-danger small"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="ConfirmPassword" class="form-label small fw-semibold"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-success rounded-pill px-4">Salvează parola</button>
+            </form>
+        </div>
+
+        <div class="wh-card p-4 mt-4 border-danger-subtle">
+            <h2 class="h5 fw-bold text-danger mb-1">Ștergere cont (GDPR Art. 17)</h2>
+            <p class="text-muted small mb-3">
+                Ștergerea contului elimină definitiv toate profilurile, jurnalele, cântăririle și notificările asociate. Această acțiune este ireversibilă.
+            </p>
+            <form asp-action="DeleteAccount" method="post" onsubmit="return confirm('Sigur dorești să ștergi definitiv contul și toate datele asociate?')">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger rounded-pill px-4">
+                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Șterge definitiv contul
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

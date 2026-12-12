@@ -1,0 +1,63 @@
+@model IReadOnlyList<NotificationDto>
+@{
+    ViewData["Title"] = "Notificări";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Notificări</h1>
+        <p class="text-muted mb-0">Alerte și realizări generate automat la completarea jurnalului.</p>
+    </div>
+    @if (Model.Count > 0)
+    {
+        <div class="d-flex gap-2">
+            <form asp-action="MarkAllRead" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-success btn-sm rounded-pill px-3">Marchează tot ca citit</button>
+            </form>
+            <form asp-action="ClearNotifications" method="post" onsubmit="return confirm('Ștergi toate notificările?')">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">Șterge tot</button>
+            </form>
+        </div>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="wh-card p-5 text-center text-muted">
+        <i class="bi bi-bell-slash fs-1 d-block mb-2"></i>
+        Nu există notificări în acest moment.
+    </div>
+}
+else
+{
+    <div class="wh-card overflow-hidden">
+        <div class="list-group list-group-flush">
+            @foreach (var n in Model)
+            {
+                <div class="list-group-item p-3 d-flex justify-content-between align-items-start @(n.IsRead ? "" : "bg-success bg-opacity-10")">
+                    <div>
+                        <div class="fw-bold">
+                            <i class="bi @n.Type.Icon() me-2"></i>@n.Title
+                            @if (!n.IsRead)
+                            {
+                                <span class="badge bg-success ms-2">Nou</span>
+                            }
+                        </div>
+                        <div class="small mt-1">@n.Message</div>
+                        <div class="text-muted small mt-1">@n.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                    </div>
+                    @if (!n.IsRead)
+                    {
+                        <form asp-action="MarkRead" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@n.Id" />
+                            <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill">Citit</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}

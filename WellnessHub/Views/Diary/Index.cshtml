@@ -1,0 +1,393 @@
+@model DiaryDayModel
+@{
+    ViewData["Title"] = $"Jurnal - {Model.Date.ToShortRo()}";
+    var dateStr = Model.Date.ToString("yyyy-MM-dd");
+    var frequent = Model.FrequentFoods;
+    var exercises = Model.AvailableExercises;
+    var t = Model.Targets;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Jurnal zilnic</h1>
+        <p class="text-muted mb-0">@Model.Date.ToRoDate()</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <a asp-action="Index" asp-route-date="@Model.Date.AddDays(-1).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
+            <i class="bi bi-chevron-left"></i> Ieri
+        </a>
+        <form asp-action="Index" method="get" class="d-inline">
+            <input type="date" name="date" value="@dateStr" class="form-control form-control-sm rounded-pill" onchange="this.form.submit()" />
+        </form>
+        <a asp-action="Index" asp-route-date="@Model.Date.AddDays(1).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
+            Mâine <i class="bi bi-chevron-right"></i>
+        </a>
+        <form asp-action="CopyMeals" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="FromDate" value="@Model.Date.AddDays(-1).ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="ToDate" value="@dateStr" />
+            <button type="submit" class="btn btn-outline-success btn-sm rounded-pill px-3" title="Copiază mesele de ieri">
+                <i class="bi bi-files me-1"></i>Copiază de ieri
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Rezumat numeric sus -->
+<div class="wh-card p-3 p-md-4 mb-4">
+    <div class="row g-3 text-center align-items-center">
+        <div class="col-6 col-md-2">
+            <div class="wh-stat-label">Țintă</div>
+            <div class="fs-5 fw-bold">@t.CalorieTarget</div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="wh-stat-label">Consumat</div>
+            <div class="fs-5 fw-bold text-success">@Model.Totals.Calories.ToString("0")</div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="wh-stat-label">Ars</div>
+            <div class="fs-5 fw-bold text-info">+@Model.Burned.ToString("0")</div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="wh-stat-label">Rămas</div>
+            <div class="fs-5 fw-bold @(Model.Remaining < 0 ? "text-danger" : "")">@Model.Remaining.ToString("0")</div>
+        </div>
+        <div class="col-12 col-md-4 text-start">
+            <div class="d-flex justify-content-between small mb-1">
+                <span>P: <b>@Model.Totals.Protein.ToString("0")</b>/@t.ProteinG g</span>
+                <span>C: <b>@Model.Totals.Carbs.ToString("0")</b>/@t.CarbsG g</span>
+                <span>G: <b>@Model.Totals.Fat.ToString("0")</b>/@t.FatG g</span>
+            </div>
+            <div class="progress" style="height:10px">
+                <div class="progress-bar @(Model.Remaining < 0 ? "bg-danger" : "bg-success")" style="width:@Math.Clamp(Model.CaloriePercent, 0, 100)%"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        @foreach (var group in Model.MealGroups)
+        {
+            <div class="wh-card p-3 p-md-4 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold mb-0">
+                            <i class="bi @group.MealType.Icon() text-success me-2"></i>@group.MealType.ToDisplay()
+                        </h2>
+                        <div class="small text-muted">
+                            @group.Totals.Calories.ToString("0") kcal · P: @group.Totals.Protein.ToString("0.0")g · C: @group.Totals.Carbs.ToString("0.0")g · G: @group.Totals.Fat.ToString("0.0")g
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-success btn-sm rounded-pill px-3"
+                            data-bs-toggle="modal" data-bs-target="#addMealModal"
+                            data-meal-type="@((int)group.MealType)" data-meal-label="@group.MealType.ToDisplay()">
+                        <i class="bi bi-plus-lg me-1"></i>Adaugă
+                    </button>
+                </div>
+
+                @if (group.Entries.Count == 0)
+                {
+                    <div class="text-muted small py-2">Niciun aliment înregistrat pentru @group.MealType.ToDisplay().ToLowerInvariant().</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="small text-muted">
+                                <tr>
+                                    <th>Aliment</th>
+                                    <th style="width:140px">Gramaj</th>
+                                    <th class="text-end">Calorii</th>
+                                    <th class="text-end d-none d-sm-table-cell">P / C / G</th>
+                                    <th style="width:45px"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in group.Entries)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@item.FoodName</td>
+                                        <td>
+                                            <form asp-action="UpdateMealGrams" method="post" class="d-flex gap-1">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <input type="hidden" name="date" value="@dateStr" />
+                                                <input type="number" name="grams" value="@item.Grams.ToString("0")" min="1" max="5000"
+                                                       aria-label="Gramaj pentru @item.FoodName"
+                                                       class="form-control form-control-sm text-end" style="width:72px" />
+                                                <button type="submit" class="btn btn-outline-secondary btn-sm" title="Actualizează gramaj" aria-label="Actualizează gramaj pentru @item.FoodName">g</button>
+                                            </form>
+                                        </td>
+                                        <td class="text-end fw-bold">@item.Calories.ToString("0") kcal</td>
+                                        <td class="text-end small text-muted d-none d-sm-table-cell">
+                                            @item.Protein.ToString("0") / @item.Carbs.ToString("0") / @item.Fat.ToString("0")
+                                        </td>
+                                        <td class="text-end">
+                                            <form asp-action="DeleteMeal" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <input type="hidden" name="date" value="@dateStr" />
+                                                <button type="submit" class="btn btn-link text-danger btn-sm p-0" title="Șterge" aria-label="Șterge @item.FoodName">
+                                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Sport -->
+        <div class="wh-card p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-lightning-charge text-warning me-1"></i>Sport</h2>
+                <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#addExerciseModal">
+                    <i class="bi bi-plus-lg me-1"></i>Adaugă
+                </button>
+            </div>
+            @if (Model.Exercises.Count == 0)
+            {
+                <div class="text-muted small">Nicio activitate sportivă azi.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var ex in Model.Exercises)
+                    {
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold small">@ex.ExerciseName</div>
+                                <div class="text-muted small">@ex.Minutes min · -@ex.CaloriesBurned.ToString("0") kcal</div>
+                            </div>
+                            <form asp-action="DeleteExercise" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@ex.Id" />
+                                <input type="hidden" name="date" value="@dateStr" />
+                                <button type="submit" class="btn btn-link text-danger btn-sm p-0" title="Șterge" aria-label="Șterge activitatea @ex.ExerciseName"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
+        <!-- Apa -->
+        <div class="wh-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-droplet-fill text-info me-1"></i>Apă</h2>
+                <span class="small fw-semibold">@Model.WaterMl / @t.WaterMl ml</span>
+            </div>
+            <div class="progress mb-3" style="height:10px">
+                <div class="progress-bar bg-info" style="width:@Math.Min(100, Model.WaterPercent)%"></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var ml in new[] { 200, 250, 500, 750 })
+                {
+                    <form asp-action="AddWater" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="date" value="@dateStr" />
+                        <input type="hidden" name="amountMl" value="@ml" />
+                        <button type="submit" class="btn btn-outline-info btn-sm rounded-pill">+@ml ml</button>
+                    </form>
+                }
+                @if (Model.WaterEntries.Count > 0)
+                {
+                    <form asp-action="UndoWater" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="date" value="@dateStr" />
+                        <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill" title="Anulează ultima adăugare" aria-label="Anulează ultima adăugare de apă">
+                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Adauga Aliment -->
+<div class="modal fade" id="addMealModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Adaugă aliment · <span id="modalMealTitle"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabCatalog" type="button">Din catalog</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabManual" type="button">Altceva (Manual)</button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="tabCatalog">
+                        <form asp-action="AddMeal" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="Date" value="@dateStr" />
+                            <input type="hidden" name="MealType" id="catalogMealType" value="0" />
+                            <input type="hidden" name="FoodId" data-food-id />
+
+                            <div class="mb-3 position-relative">
+                                <label class="form-label small fw-semibold">Caută aliment</label>
+                                <input type="text" class="form-control" placeholder="ex: piept de pui, banana, ovaz..." data-food-search autocomplete="off" />
+                                <div class="wh-autocomplete-list d-none" data-food-results></div>
+                            </div>
+
+                            @if (frequent.Count > 0)
+                            {
+                                <div class="mb-3">
+                                    <div class="small text-muted mb-1">Frecvente:</div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @foreach (var f in frequent)
+                                        {
+                                            <button type="button" class="btn btn-light btn-sm rounded-pill border"
+                                                    data-quick-food
+                                                    data-id="@f.Id" data-name="@f.Name" data-calories="@f.Calories"
+                                                    data-protein="@f.Protein" data-carbs="@f.Carbs" data-fat="@f.Fat"
+                                                    data-serving="@(f.ServingGrams?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")"
+                                                    data-serving-name="@f.ServingName">
+                                                @f.Name
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="row g-2 align-items-end mb-3">
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-semibold">Cantitate consumată (grame)</label>
+                                    <input type="number" name="Grams" value="100" min="1" max="5000" step="1" class="form-control" data-food-grams required />
+                                </div>
+                                <div class="col-sm-6">
+                                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill d-none" data-food-serving></button>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-success py-2 small d-none" data-food-preview></div>
+
+                            <button type="submit" class="btn btn-success rounded-pill px-4">Adaugă în jurnal</button>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="tabManual">
+                        <form asp-action="AddManualMeal" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="Date" value="@dateStr" />
+                            <input type="hidden" name="MealType" id="manualMealType" value="0" />
+                            <div class="row g-3">
+                                <div class="col-sm-8">
+                                    <label class="form-label small fw-semibold">Nume produs</label>
+                                    <input type="text" name="Name" class="form-control" required placeholder="ex: Prăjitură de casă" />
+                                </div>
+                                <div class="col-sm-4">
+                                    <label class="form-label small fw-semibold">Gramaj porție (g)</label>
+                                    <input type="number" name="Grams" value="100" min="1" max="5000" class="form-control" required />
+                                </div>
+                                <div class="col-sm-3">
+                                    <label class="form-label small fw-semibold">Calorii (porție)</label>
+                                    <input type="number" name="Calories" value="250" min="0" step="1" class="form-control" required />
+                                </div>
+                                <div class="col-sm-3">
+                                    <label class="form-label small fw-semibold">Proteine (g)</label>
+                                    <input type="number" name="Protein" value="0" min="0" step="0.1" class="form-control" />
+                                </div>
+                                <div class="col-sm-3">
+                                    <label class="form-label small fw-semibold">Carbohidrați (g)</label>
+                                    <input type="number" name="Carbs" value="0" min="0" step="0.1" class="form-control" />
+                                </div>
+                                <div class="col-sm-3">
+                                    <label class="form-label small fw-semibold">Grăsimi (g)</label>
+                                    <input type="number" name="Fat" value="0" min="0" step="0.1" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="small text-muted mt-2">Produsul va fi salvat automat și în catalogul tău personal (raportat la 100g).</div>
+                            <button type="submit" class="btn btn-success rounded-pill px-4 mt-3">Adaugă &amp; salvează</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Adauga Sport -->
+<div class="modal fade" id="addExerciseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Adaugă activitate sportivă</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="AddExercise" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="Date" value="@dateStr" />
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Activitate</label>
+                        <select name="ExerciseId" id="exerciseSelect" class="form-select" required>
+                            @foreach (var g in exercises.GroupBy(e => e.Category))
+                            {
+                                <optgroup label="@g.Key">
+                                    @foreach (var ex in g)
+                                    {
+                                        <option value="@ex.Id" data-met="@ex.Met.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                            @ex.Name (MET @ex.Met)
+                                        </option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Durată (minute)</label>
+                        <input type="number" name="Minutes" id="exerciseMinutes" value="30" min="1" max="600" class="form-control" required />
+                    </div>
+                    <div class="alert alert-info py-2 small mb-0" id="exercisePreview"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success rounded-pill px-4">Adaugă sport</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    WellnessHub.initFoodPicker("#addMealModal");
+    document.getElementById("addMealModal")?.addEventListener("show.bs.modal", e => {
+        const btn = e.relatedTarget;
+        if (!btn) return;
+        document.getElementById("catalogMealType").value = btn.dataset.mealType;
+        document.getElementById("manualMealType").value = btn.dataset.mealType;
+        document.getElementById("modalMealTitle").textContent = btn.dataset.mealLabel;
+    });
+
+    const weight = @Model.Profile.WeightKg.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    const exSel = document.getElementById("exerciseSelect");
+    const exMin = document.getElementById("exerciseMinutes");
+    const exPrev = document.getElementById("exercisePreview");
+    function updateEx() {
+        const opt = exSel?.selectedOptions[0];
+        if (!opt || !exPrev) return;
+        const met = parseFloat(opt.dataset.met) || 5;
+        const mins = parseInt(exMin.value) || 0;
+        const kcal = Math.round(met * weight * mins / 60);
+        exPrev.innerHTML = `Estimare pentru ${weight} kg: <strong>-${kcal} kcal</strong> arse`;
+    }
+    exSel?.addEventListener("change", updateEx);
+    exMin?.addEventListener("input", updateEx);
+    updateEx();
+</script>
+}

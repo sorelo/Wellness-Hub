@@ -1,0 +1,186 @@
+# Catalog alimente Wellness Hub - valori per 100g (echivalentul fisierului alimente.txt din proiectul Java)
+# Format: Nume;Categorie;Calorii;Proteine;Carbohidrati;Grasimi;Fibre;PortieGrame;NumePortie
+Măr;Fructe;52;0.3;14;0.2;2.4;180;1 măr mediu
+Banană;Fructe;89;1.1;23;0.3;2.6;120;1 banană
+Portocală;Fructe;47;0.9;12;0.1;2.4;150;1 portocală
+Pară;Fructe;57;0.4;15;0.1;3.1;170;1 pară
+Struguri;Fructe;69;0.7;18;0.2;0.9;;
+Căpșuni;Fructe;32;0.7;7.7;0.3;2;;
+Afine;Fructe;57;0.7;14;0.3;2.4;;
+Zmeură;Fructe;52;1.2;12;0.7;6.5;;
+Kiwi;Fructe;61;1.1;15;0.5;3;75;1 kiwi
+Ananas;Fructe;50;0.5;13;0.1;1.4;;
+Mango;Fructe;60;0.8;15;0.4;1.6;;
+Pepene verde;Fructe;30;0.6;7.6;0.2;0.4;;
+Pepene galben;Fructe;34;0.8;8.2;0.2;0.9;;
+Piersică;Fructe;39;0.9;10;0.3;1.5;150;1 piersică
+Prună;Fructe;46;0.7;11;0.3;1.4;;
+Cireșe;Fructe;63;1.1;16;0.2;2.1;;
+Lămâie;Fructe;29;1.1;9.3;0.3;2.8;;
+Grapefruit;Fructe;42;0.8;11;0.1;1.6;;
+Avocado;Fructe;160;2;8.5;15;6.7;150;1 avocado
+Curmale uscate;Fructe;282;2.5;75;0.4;8;;
+Stafide;Fructe;299;3.1;79;0.5;3.7;;
+Caise uscate;Fructe;241;3.4;63;0.5;7.3;;
+Roșii;Legume;18;0.9;3.9;0.2;1.2;120;1 roșie
+Castraveți;Legume;15;0.7;3.6;0.1;0.5;;
+Ardei gras;Legume;31;1;6;0.3;2.1;;
+Morcov;Legume;41;0.9;10;0.2;2.8;;
+Broccoli;Legume;34;2.8;7;0.4;2.6;;
+Conopidă;Legume;25;1.9;5;0.3;2;;
+Spanac;Legume;23;2.9;3.6;0.4;2.2;;
+Salată verde;Legume;15;1.4;2.9;0.2;1.3;;
+Varză albă;Legume;25;1.3;5.8;0.1;2.5;;
+Ceapă;Legume;40;1.1;9.3;0.1;1.7;;
+Usturoi;Legume;149;6.4;33;0.5;2.1;;
+Dovlecel;Legume;17;1.2;3.1;0.3;1;;
+Vânătă;Legume;25;1;6;0.2;3;;
+Ciuperci champignon;Legume;22;3.1;3.3;0.3;1;;
+Cartofi fierți;Legume;87;1.9;20;0.1;1.8;;
+Cartofi copți;Legume;93;2.5;21;0.1;2.2;;
+Cartofi prăjiți;Legume;312;3.4;41;15;3.8;;
+Cartof dulce copt;Legume;90;2;21;0.2;3.3;;
+Mazăre verde;Legume;81;5.4;14;0.4;5.1;;
+Porumb dulce;Legume;86;3.3;19;1.4;2;;
+Fasole verde;Legume;31;1.8;7;0.2;2.7;;
+Sfeclă roșie;Legume;43;1.6;10;0.2;2.8;;
+Țelină rădăcină;Legume;42;1.5;9.2;0.3;1.8;;
+Ridichi;Legume;16;0.7;3.4;0.1;1.6;;
+Piept de pui;Carne;165;31;0;3.6;0;150;1 piept
+Pulpă de pui fără piele;Carne;177;24;0;8;0;;
+Aripioare de pui;Carne;203;30;0;8;0;;
+Piept de curcan;Carne;135;30;0;1;0;;
+Carne de vită slabă;Carne;250;26;0;15;0;;
+Carne tocată vită 5%;Carne;137;21;0;5;0;;
+Carne de porc (cotlet);Carne;242;27;0;14;0;;
+Ceafă de porc;Carne;286;17;0;24;0;;
+Mușchi file porc;Carne;143;26;0;3.5;0;;
+Carne de miel;Carne;294;25;0;21;0;;
+Șuncă presată;Carne;145;21;1.5;6;0;;
+Salam;Carne;336;22;1.6;26;0;;
+Cârnați;Carne;301;12;2;27;0;;
+Bacon;Carne;541;37;1.4;42;0;;
+Mici;Carne;270;16;2;22;0;50;1 mic
+Ficat de pui;Carne;167;24;0.9;6.5;0;;
+Somon;Pește;208;20;0;13;0;150;1 file
+Ton în apă (conservă);Pește;116;26;0;1;0;;
+Ton în ulei (conservă);Pește;198;29;0;8;0;;
+Cod;Pește;82;18;0;0.7;0;;
+Păstrăv;Pește;141;20;0;6.2;0;;
+Macrou;Pește;205;19;0;14;0;;
+Sardine în ulei;Pește;208;25;0;11;0;;
+Creveți;Pește;99;24;0.2;0.3;0;;
+Hering afumat;Pește;217;25;0;12;0;;
+Ou întreg;Ouă & Lactate;155;13;1.1;11;0;50;1 ou
+Albuș de ou;Ouă & Lactate;52;11;0.7;0.2;0;33;1 albuș
+Omletă;Ouă & Lactate;154;11;0.6;12;0;;
+Lapte 1.5%;Ouă & Lactate;46;3.4;4.8;1.5;0;250;1 cană
+Lapte 3.5%;Ouă & Lactate;64;3.3;4.8;3.5;0;250;1 cană
+Iaurt natural 3.5%;Ouă & Lactate;61;3.5;4.7;3.5;0;140;1 pahar
+Iaurt grecesc 2%;Ouă & Lactate;73;10;3.6;2;0;150;1 bol
+Iaurt grecesc 10%;Ouă & Lactate;133;5.5;4;10;0;150;1 bol
+Kefir;Ouă & Lactate;55;3.3;4.5;2.5;0;;
+Brânză de vaci;Ouă & Lactate;98;11;3.4;4.3;0;;
+Telemea de vacă;Ouă & Lactate;260;17;1;21;0;;
+Cașcaval;Ouă & Lactate;360;25;1.5;28;0;30;1 felie
+Mozzarella;Ouă & Lactate;280;28;3.1;17;0;;
+Parmezan;Ouă & Lactate;431;38;4.1;29;0;;
+Smântână 20%;Ouă & Lactate;204;2.7;3.5;20;0;;
+Unt;Ouă & Lactate;717;0.9;0.1;81;0;10;1 linguriță
+Skyr;Ouă & Lactate;63;11;4;0.2;0;;
+Orez alb fiert;Cereale;130;2.7;28;0.3;0.4;;
+Orez brun fiert;Cereale;112;2.6;24;0.9;1.8;;
+Paste fierte;Cereale;131;5;25;1.1;1.8;;
+Paste integrale fierte;Cereale;124;5.3;27;0.5;3.9;;
+Fulgi de ovăz;Cereale;379;13;68;6.5;10;40;1 porție
+Quinoa fiartă;Cereale;120;4.4;21;1.9;2.8;;
+Cușcuș fiert;Cereale;112;3.8;23;0.2;1.4;;
+Bulgur fiert;Cereale;83;3.1;19;0.2;4.5;;
+Mămăligă;Cereale;85;2;18;0.4;1.2;;
+Pâine albă;Cereale;265;9;49;3.2;2.7;30;1 felie
+Pâine integrală;Cereale;247;13;41;3.4;7;35;1 felie
+Pâine de secară;Cereale;259;8.5;48;3.3;5.8;35;1 felie
+Lipie tortilla;Cereale;306;8;50;8;3;60;1 lipie
+Covrig;Cereale;380;10;72;5;3;80;1 covrig
+Corn flakes;Cereale;357;7.5;84;0.4;3.3;;
+Musli cu fructe;Cereale;363;9;66;6;7;;
+Biscuiți simpli;Cereale;440;7;72;14;2;;
+Fasole boabe fiartă;Leguminoase;127;8.7;23;0.5;6.4;;
+Linte fiartă;Leguminoase;116;9;20;0.4;7.9;;
+Năut fiert;Leguminoase;164;8.9;27;2.6;7.6;;
+Hummus;Leguminoase;166;7.9;14;9.6;6;;
+Tofu;Leguminoase;76;8;1.9;4.8;0.3;;
+Soia boabe fiartă;Leguminoase;173;17;10;9;6;;
+Migdale;Nuci & Semințe;579;21;22;50;12.5;30;1 pumn
+Nuci;Nuci & Semințe;654;15;14;65;6.7;30;1 pumn
+Alune de pădure;Nuci & Semințe;628;15;17;61;9.7;;
+Arahide;Nuci & Semințe;567;26;16;49;8.5;;
+Caju;Nuci & Semințe;553;18;30;44;3.3;;
+Fistic;Nuci & Semințe;560;20;28;45;10;;
+Semințe de floarea-soarelui;Nuci & Semințe;584;21;20;51;8.6;;
+Semințe de dovleac;Nuci & Semințe;559;30;11;49;6;;
+Semințe de chia;Nuci & Semințe;486;17;42;31;34;15;1 lingură
+Semințe de in;Nuci & Semințe;534;18;29;42;27;;
+Unt de arahide;Nuci & Semințe;588;25;20;50;6;15;1 lingură
+Ulei de măsline;Grăsimi & Uleiuri;884;0;0;100;0;10;1 lingură
+Ulei de floarea-soarelui;Grăsimi & Uleiuri;884;0;0;100;0;10;1 lingură
+Ulei de cocos;Grăsimi & Uleiuri;862;0;0;100;0;;
+Maioneză;Grăsimi & Uleiuri;680;1;0.6;75;0;15;1 lingură
+Măsline;Grăsimi & Uleiuri;115;0.8;6;11;3.2;;
+Ciorbă de legume;Mâncăruri gătite;35;1.2;6;0.8;1.2;300;1 bol
+Ciorbă de perișoare;Mâncăruri gătite;60;3.5;5;3;0.5;300;1 bol
+Ciorbă de burtă;Mâncăruri gătite;75;5;3;5;0;300;1 bol
+Supă de pui cu tăiței;Mâncăruri gătite;36;2.5;4.5;1;0.3;300;1 bol
+Sarmale;Mâncăruri gătite;180;8;10;12;1.5;60;1 sarma
+Tocăniță de pui;Mâncăruri gătite;130;12;5;7;1;;
+Ghiveci de legume;Mâncăruri gătite;70;1.8;8;3.5;2.5;;
+Fasole bătută;Mâncăruri gătite;140;6;16;6;5;;
+Musaca;Mâncăruri gătite;150;8;10;9;1.5;;
+Pilaf cu pui;Mâncăruri gătite;160;9;22;4;0.8;;
+Spaghete bolognese;Mâncăruri gătite;150;8;18;5;1.5;;
+Lasagna;Mâncăruri gătite;165;9;15;8;1;;
+Risotto cu ciuperci;Mâncăruri gătite;140;3.5;22;4;1;;
+Salată de boeuf;Mâncăruri gătite;190;5;9;15;2;;
+Salată Caesar;Mâncăruri gătite;190;9;7;15;1.5;;
+Salată grecească;Mâncăruri gătite;105;3;5;8;1.5;;
+Zacuscă;Mâncăruri gătite;110;1.5;8;8;2.5;;
+Pizza Margherita;Fast-food;266;11;33;10;2.3;;
+Pizza cu salam;Fast-food;298;12;32;14;2;;
+Burger de vită;Fast-food;254;13;28;10;1.5;200;1 burger
+Cheeseburger;Fast-food;263;14;27;11;1.4;;
+Shaorma de pui;Fast-food;215;11;19;11;1.5;450;1 shaorma
+Hot dog;Fast-food;290;10;24;17;1;;
+Nuggets de pui;Fast-food;296;15;18;18;1;;
+Sandwich cu șuncă și cașcaval;Fast-food;260;13;28;10;2;;
+Clătite simple;Deserturi;227;6.4;28;9.7;0.8;60;1 clătită
+Papanași;Deserturi;320;8;38;15;1;;
+Cozonac;Deserturi;350;7;55;11;1.5;;
+Ciocolată neagră 70%;Deserturi;598;7.8;46;43;11;25;3 pătrățele
+Ciocolată cu lapte;Deserturi;535;7.7;59;30;3.4;;
+Înghețată de vanilie;Deserturi;207;3.5;24;11;0.7;;
+Tort cu ciocolată;Deserturi;371;5;50;17;2;;
+Croissant;Deserturi;406;8;46;21;2.6;60;1 croissant
+Gogoașă;Deserturi;421;6;48;23;1.5;;
+Miere;Deserturi;304;0.3;82;0;0.2;20;1 lingură
+Zahăr;Deserturi;387;0;100;0;0;5;1 linguriță
+Gem;Deserturi;250;0.4;65;0.1;1;20;1 lingură
+Baton proteic;Gustări;360;30;35;10;5;60;1 baton
+Chipsuri;Gustări;536;7;53;35;4.8;;
+Popcorn;Gustări;387;13;78;4.5;15;;
+Biscuiți de orez;Gustări;387;8;82;2.8;4;9;1 biscuit
+Covrigei;Gustări;380;10;80;3;3;;
+Apă;Băuturi;0;0;0;0;0;250;1 pahar
+Cafea neagră;Băuturi;2;0.3;0;0;0;200;1 cană
+Cafea cu lapte;Băuturi;50;2.5;5;2;0;250;1 cană
+Cappuccino;Băuturi;40;2;4;1.5;0;200;1 cană
+Ceai neîndulcit;Băuturi;1;0;0.2;0;0;250;1 cană
+Suc de portocale natural;Băuturi;45;0.7;10;0.2;0.2;250;1 pahar
+Coca-Cola;Băuturi;42;0;10.6;0;0;330;1 doză
+Băutură energizantă;Băuturi;45;0;11;0;0;250;1 doză
+Bere;Băuturi;43;0.5;3.6;0;0;500;1 halbă
+Vin roșu;Băuturi;85;0.1;2.6;0;0;150;1 pahar
+Vin alb;Băuturi;82;0.1;2.6;0;0;150;1 pahar
+Smoothie de fructe;Băuturi;60;0.8;14;0.3;1.5;300;1 pahar
+Proteină whey (pudră);Suplimente;400;80;8;6;0;30;1 cupă
+Lapte de ovăz;Băuturi;46;1;6.7;1.5;0.8;250;1 cană
+Lapte de migdale neîndulcit;Băuturi;15;0.6;0.3;1.2;0.3;250;1 cană

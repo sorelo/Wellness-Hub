@@ -1,0 +1,243 @@
+@model ProfileFormModel
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Profil nou" : $"Editare profil - {Model.Name}";
+    string[] colors = ["#10b981", "#0ea5e9", "#6366f1", "#ec4899", "#f59e0b", "#ef4444", "#8b5cf6"];
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">@(isNew ? "Creează profil nou" : $"Editează profilul: {Model.Name}")</h1>
+        <p class="text-muted mb-0">Datele fizice sunt folosite pentru calculul automat al ratei metabolice (BMR), TDEE și hidratare.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill">Înapoi</a>
+</div>
+
+<form id="profileForm" asp-action="@(isNew ? "Create" : "Edit")" method="post" class="wh-card p-4">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <h2 class="h6 text-uppercase text-muted fw-bold mb-3">Date personale &amp; notificări</h2>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label small fw-semibold"></label>
+                <input asp-for="Name" class="form-control" placeholder="ex: Alex Popescu" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label small fw-semibold"></label>
+                <input asp-for="Email" class="form-control" placeholder="alex@email.ro" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="form-check form-switch mb-3">
+                <input asp-for="EmailNotifications" class="form-check-input" />
+                <label asp-for="EmailNotifications" class="form-check-label small"></label>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="BirthDate" class="form-label small fw-semibold"></label>
+                    <input asp-for="BirthDate" type="date" class="form-control"
+                           min="@DateTime.Today.AddYears(-110).ToString("yyyy-MM-dd")"
+                           max="@DateTime.Today.AddYears(-10).ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="BirthDate" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Sex" class="form-label small fw-semibold"></label>
+                    <select asp-for="Sex" class="form-select">
+                        <option value="@Sex.Male">Masculin</option>
+                        <option value="@Sex.Female">Feminin</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold d-block">Culoare avatar</label>
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <span id="avatarPreview" class="wh-avatar me-2" style="background:@Model.AvatarColor">
+                        @DisplayExtensions.Initials(string.IsNullOrWhiteSpace(Model.Name) ? "WH" : Model.Name)
+                    </span>
+                    @foreach (var c in colors)
+                    {
+                        <label class="d-inline-flex align-items-center" title="Selectează culoarea @c">
+                            <input type="radio" asp-for="AvatarColor" value="@c" class="visually-hidden wh-color-radio" aria-label="Culoare avatar @c" />
+                            <span class="wh-color-swatch" style="background:@c">
+                                <i class="bi bi-check-lg" aria-hidden="true"></i>
+                            </span>
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <h2 class="h6 text-uppercase text-muted fw-bold mb-3">Măsurători &amp; obiective</h2>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-4">
+                    <label asp-for="HeightCm" class="form-label small fw-semibold"></label>
+                    <input asp-for="HeightCm" type="number" step="0.5" class="form-control" />
+                    <span asp-validation-for="HeightCm" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label asp-for="WeightKg" class="form-label small fw-semibold"></label>
+                    <input asp-for="WeightKg" type="number" step="0.1" class="form-control" />
+                    <span asp-validation-for="WeightKg" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label asp-for="BodyFatPercent" class="form-label small fw-semibold"></label>
+                    <input asp-for="BodyFatPercent" type="number" step="0.5" min="3" max="60" class="form-control" placeholder="opțional" />
+                    <span asp-validation-for="BodyFatPercent" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ActivityLevel" class="form-label small fw-semibold"></label>
+                <select asp-for="ActivityLevel" class="form-select">
+                    @foreach (var lvl in Enum.GetValues<ActivityLevel>())
+                    {
+                        <option value="@lvl">@lvl.ToDisplay()</option>
+                    }
+                </select>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-4">
+                    <label asp-for="Goal" class="form-label small fw-semibold"></label>
+                    <select asp-for="Goal" class="form-select">
+                        @foreach (var g in Enum.GetValues<GoalType>())
+                        {
+                            <option value="@g">@g.ToDisplay()</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-4">
+                    <label asp-for="WeeklyRateKg" class="form-label small fw-semibold"></label>
+                    <input asp-for="WeeklyRateKg" type="number" step="0.05" min="0.1" max="1.0" class="form-control" />
+                    <span asp-validation-for="WeeklyRateKg" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label asp-for="TargetWeightKg" class="form-label small fw-semibold"></label>
+                    <input asp-for="TargetWeightKg" type="number" step="0.1" min="30" max="300" class="form-control" placeholder="ex: 72" />
+                    <span asp-validation-for="TargetWeightKg" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Formula" class="form-label small fw-semibold"></label>
+                <select asp-for="Formula" class="form-select">
+                    @foreach (var f in Enum.GetValues<BmrFormula>())
+                    {
+                        <option value="@f">@f.ToDisplay()</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-4" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h6 text-uppercase text-muted fw-bold mb-0">Distribuție macronutrienți &amp; ținte</h2>
+            <span class="small text-muted">Suma proteinelor, carbohidraților și grăsimilor trebuie să fie exact 100%.</span>
+        </div>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <span id="macroSumBadge" class="badge bg-success-subtle text-success border border-success-subtle">Total: 100%</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" onclick="setMacroPreset(25,50,25)">Echilibrat (25/50/25)</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" onclick="setMacroPreset(35,40,25)">High-Protein (35/40/25)</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" onclick="setMacroPreset(30,25,45)">Low-Carb (30/25/45)</button>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-2">
+            <label asp-for="ProteinPercent" class="form-label small fw-semibold"></label>
+            <input asp-for="ProteinPercent" type="number" min="10" max="60" class="form-control wh-macro-input" />
+            <span asp-validation-for="ProteinPercent" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="CarbsPercent" class="form-label small fw-semibold"></label>
+            <input asp-for="CarbsPercent" type="number" min="5" max="75" class="form-control wh-macro-input" />
+            <span asp-validation-for="CarbsPercent" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="FatPercent" class="form-label small fw-semibold"></label>
+            <input asp-for="FatPercent" type="number" min="10" max="70" class="form-control wh-macro-input" />
+            <span asp-validation-for="FatPercent" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="StepGoal" class="form-label small fw-semibold"></label>
+            <input asp-for="StepGoal" type="number" min="1000" max="50000" step="500" class="form-control" />
+            <span asp-validation-for="StepGoal" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="CustomCalorieTarget" class="form-label small fw-semibold"></label>
+            <input asp-for="CustomCalorieTarget" type="number" min="800" max="6000" class="form-control" placeholder="auto" />
+            <span asp-validation-for="CustomCalorieTarget" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="CustomWaterTargetMl" class="form-label small fw-semibold"></label>
+            <input asp-for="CustomWaterTargetMl" type="number" min="500" max="6000" step="50" class="form-control" placeholder="auto" />
+            <span asp-validation-for="CustomWaterTargetMl" class="text-danger small"></span>
+        </div>
+    </div>
+    <div id="macroSumError" class="text-danger small mt-1 d-none">
+        Suma procentelor de macronutrienți trebuie să fie exact 100%.
+    </div>
+
+    <div class="form-check mt-4">
+        <input asp-for="HealthDataConsent" class="form-check-input" />
+        <label asp-for="HealthDataConsent" class="form-check-label small"></label>
+        <span asp-validation-for="HealthDataConsent" class="text-danger small d-block"></span>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-success rounded-pill px-4 fw-semibold">
+            <i class="bi bi-check-lg me-1"></i> @(isNew ? "Creează profil" : "Salvează modificările")
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Anulează</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const pInput = document.getElementById("ProteinPercent");
+        const cInput = document.getElementById("CarbsPercent");
+        const fInput = document.getElementById("FatPercent");
+        const sumBadge = document.getElementById("macroSumBadge");
+        const sumErr = document.getElementById("macroSumError");
+
+        function updateMacroSum() {
+            const total = (parseInt(pInput.value) || 0) + (parseInt(cInput.value) || 0) + (parseInt(fInput.value) || 0);
+            sumBadge.textContent = `Total: ${total}% / 100%`;
+            const valid = total === 100;
+            sumBadge.className = valid
+                ? "badge bg-success-subtle text-success border border-success-subtle"
+                : "badge bg-danger-subtle text-danger border border-danger-subtle";
+            sumErr.classList.toggle("d-none", valid);
+            return valid;
+        }
+
+        function setMacroPreset(p, c, f) {
+            pInput.value = p; cInput.value = c; fInput.value = f;
+            updateMacroSum();
+        }
+
+        document.querySelectorAll(".wh-macro-input").forEach(el => el.addEventListener("input", updateMacroSum));
+        updateMacroSum();
+
+        document.getElementById("profileForm")?.addEventListener("submit", e => {
+            if (!updateMacroSum()) {
+                e.preventDefault();
+                sumErr.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        });
+
+        const avatarPreview = document.getElementById("avatarPreview");
+        document.querySelectorAll(".wh-color-radio").forEach(radio => {
+            radio.addEventListener("change", () => {
+                if (radio.checked && avatarPreview) avatarPreview.style.background = radio.value;
+            });
+        });
+    </script>
+}

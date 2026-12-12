@@ -1,0 +1,149 @@
+@model StatisticsModel
+@{
+    ViewData["Title"] = "Statistici";
+    var t = Model.Targets;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Statistici &amp; Analiză</h1>
+        <p class="text-muted mb-0">Ultimele @Model.Days zile pentru @Model.Profile.Name.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <div class="btn-group">
+            @foreach (var d in new[] { 7, 14, 30, 90 })
+            {
+                <a asp-action="Index" asp-route-days="@d" class="btn btn-sm @(Model.Days == d ? "btn-success" : "btn-outline-secondary")">@d zile</a>
+            }
+        </div>
+        <a asp-action="ExportCsv" asp-route-days="@Model.Days" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+            <i class="bi bi-download me-1"></i>Export CSV (Excel)
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="wh-card p-3">
+            <div class="wh-stat-label">Medie calorii</div>
+            <div class="wh-stat-value text-success">@Model.AvgCalories.ToString("0")</div>
+            <div class="small text-muted">țintă @t.CalorieTarget kcal</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="wh-card p-3">
+            <div class="wh-stat-label">Aderență (±10%)</div>
+            <div class="wh-stat-value">@Model.AdherencePercent%</div>
+            <div class="small text-muted">@Model.LoggedDays.Count() zile înregistrate</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="wh-card p-3">
+            <div class="wh-stat-label">Medie proteine</div>
+            <div class="wh-stat-value text-primary">@Model.AvgProtein.ToString("0") g</div>
+            <div class="small text-muted">țintă @t.ProteinG g / zi</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="wh-card p-3">
+            <div class="wh-stat-label">Medie apă / somn</div>
+            <div class="wh-stat-value text-info">@Model.AvgWater.ToString("0") ml</div>
+            <div class="small text-muted">@(Model.AvgSleep is { } s ? $"Somn: {s:0.0} h" : "Fără date somn")</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="wh-card p-4 h-100">
+            <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Calorii consumate vs. arse</h2>
+            <canvas id="caloriesChart" height="120"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="wh-card p-4 h-100">
+            <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Distribuție pe mese</h2>
+            <canvas id="mealPieChart" height="190"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="wh-card p-4 h-100">
+            <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Macronutrienți zilnici (g)</h2>
+            <canvas id="macroChart" height="130"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="wh-card p-4 h-100">
+            <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Top 10 alimente consumate</h2>
+            @if (Model.TopFoods.Count == 0)
+            {
+                <div class="text-muted small">Nu există suficiente date în această perioadă.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="small text-muted">
+                            <tr><th>Aliment</th><th class="text-end">Porții</th><th class="text-end">Total kcal</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var f in Model.TopFoods)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@f.Name</td>
+                                    <td class="text-end">@f.Count</td>
+                                    <td class="text-end fw-bold">@f.Calories.ToString("0") kcal</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    if (window.Chart) {
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Series.Select(s => s.Date.ToShortRo())));
+        new Chart(document.getElementById("caloriesChart"), {
+            type: "line",
+            data: {
+                labels,
+                datasets: [
+                    { label: "Consumat", data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Series.Select(s => s.Calories))), borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.1)", fill: true, tension: 0.3 },
+                    { label: "Ars", data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Series.Select(s => s.Burned))), borderColor: "#f59e0b", tension: 0.3 },
+                    { label: "Țintă", data: labels.map(() => @t.CalorieTarget), borderColor: "#94a3b8", borderDash: [5, 5], pointRadius: 0 }
+                ]
+            },
+            options: { responsive: true, plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: true } } }
+        });
+
+        new Chart(document.getElementById("mealPieChart"), {
+            type: "doughnut",
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CaloriesByMeal.Keys)),
+                datasets: [{ data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CaloriesByMeal.Values)), backgroundColor: ["#f59e0b", "#10b981", "#6366f1", "#0ea5e9"] }]
+            },
+            options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+        });
+
+        new Chart(document.getElementById("macroChart"), {
+            type: "bar",
+            data: {
+                labels,
+                datasets: [
+                    { label: "Proteine", data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Series.Select(s => s.Protein))), backgroundColor: "#3b82f6" },
+                    { label: "Carbohidrați", data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Series.Select(s => s.Carbs))), backgroundColor: "#f59e0b" },
+                    { label: "Grăsimi", data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Series.Select(s => s.Fat))), backgroundColor: "#ef4444" }
+                ]
+            },
+            options: { responsive: true, plugins: { legend: { position: "bottom" } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+        });
+    }
+</script>
+}

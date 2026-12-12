@@ -1,0 +1,148 @@
+@model IReadOnlyList<ExerciseDto>
+@{
+    ViewData["Title"] = "Catalog activități sportive";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Activități sportive (MET)</h1>
+        <p class="text-muted mb-0">Caloriile arse se calculează automat cu formula: <code>MET × greutate (kg) × durata (ore)</code>.</p>
+    </div>
+    <button class="btn btn-success rounded-pill" data-bs-toggle="modal" data-bs-target="#newExerciseModal">
+        <i class="bi bi-plus-lg me-1"></i>Activitate nouă
+    </button>
+</div>
+
+<div class="row g-4">
+    @foreach (var group in Model.GroupBy(e => e.Category))
+    {
+        <div class="col-md-6">
+            <div class="wh-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-3 text-success">@group.Key</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="small text-muted">
+                            <tr>
+                                <th>Activitate</th>
+                                <th class="text-end">MET</th>
+                                <th class="text-end">kcal / 30 min (70 kg)</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ex in group)
+                            {
+                                <tr>
+                                    <td>
+                                        @ex.Name
+                                        @if (ex.IsCustom)
+                                        {
+                                            <span class="badge bg-success-subtle text-success ms-1">Personal</span>
+                                        }
+                                    </td>
+                                    <td class="text-end fw-semibold">@ex.Met.ToString("0.0")</td>
+                                    <td class="text-end text-muted">@Math.Round(ex.Met * 70 * 0.5) kcal</td>
+                                    <td class="text-end">
+                                        @if (ex.IsCustom)
+                                        {
+                                            <div class="d-inline-flex align-items-center gap-2">
+                                                <button type="button" class="btn btn-link text-secondary btn-sm p-0"
+                                                        title="Editează" aria-label="Editează activitatea @ex.Name"
+                                                        data-bs-toggle="modal" data-bs-target="#editExerciseModal"
+                                                        data-id="@ex.Id" data-name="@ex.Name" data-category="@ex.Category"
+                                                        data-met="@ex.Met.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                                                </button>
+                                                <form asp-action="DeleteExercise" method="post" onsubmit="return confirm('Ștergi activitatea?')">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@ex.Id" />
+                                                    <button type="submit" class="btn btn-link text-danger btn-sm p-0" aria-label="Șterge activitatea @ex.Name"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                                </form>
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="newExerciseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Adaugă activitate personală</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="CreateExercise" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Nume activitate</label>
+                        <input name="Name" class="form-control" required placeholder="ex: Înot sincron" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Categorie</label>
+                        <input name="Category" value="Cardio" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Valoare MET (1 - 25)</label>
+                        <input name="Met" type="number" step="0.1" value="6.0" min="1" max="25" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success rounded-pill px-4">Salvează</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editExerciseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Editează activitate personală</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="UpdateExercise" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editExerciseId" />
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Nume activitate</label>
+                        <input name="Name" id="editExerciseName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Categorie</label>
+                        <input name="Category" id="editExerciseCategory" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Valoare MET (1 - 25)</label>
+                        <input name="Met" id="editExerciseMet" type="number" step="0.1" min="1" max="25" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success rounded-pill px-4">Salvează modificările</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById("editExerciseModal")?.addEventListener("show.bs.modal", e => {
+        const b = e.relatedTarget;
+        if (!b) return;
+        document.getElementById("editExerciseId").value = b.dataset.id;
+        document.getElementById("editExerciseName").value = b.dataset.name;
+        document.getElementById("editExerciseCategory").value = b.dataset.category;
+        document.getElementById("editExerciseMet").value = b.dataset.met;
+    });
+</script>
+}

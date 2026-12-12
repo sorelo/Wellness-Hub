@@ -1,0 +1,88 @@
+@model IReadOnlyList<ProfileCardModel>
+@{
+    ViewData["Title"] = "Selectare profil";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Cine folosește Wellness Hub?</h1>
+        <p class="text-muted mb-0">Selectează un profil activ sau adaugă unul nou (fiecare profil are propriile ținte și email de notificări).</p>
+    </div>
+    <a asp-action="Create" class="btn btn-success rounded-pill px-4">
+        <i class="bi bi-person-plus me-1"></i> Profil nou
+    </a>
+</div>
+
+<div class="row g-4">
+    @foreach (var card in Model)
+    {
+        var p = card.Profile;
+        var t = card.Targets;
+        <div class="col-md-6 col-lg-4">
+            <div class="wh-card wh-profile-card p-4 h-100 d-flex flex-column @(card.IsActive ? "border-success border-2" : "")">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="wh-avatar wh-avatar-lg" style="background:@p.AvatarColor">
+                        @DisplayExtensions.Initials(p.Name)
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center gap-2">
+                            <h2 class="h5 fw-bold mb-0">@p.Name</h2>
+                            @if (card.IsActive)
+                            {
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">Activ</span>
+                            }
+                        </div>
+                        <div class="text-muted small">@p.AgeAt(today) ani · @p.Sex.ToDisplay() · @p.Goal.ToDisplay()</div>
+                        @if (!string.IsNullOrWhiteSpace(p.Email))
+                        {
+                            <div class="text-muted small"><i class="bi bi-envelope me-1"></i>@p.Email</div>
+                        }
+                    </div>
+                </div>
+
+                <div class="row g-2 text-center bg-body-tertiary rounded-3 p-2 mb-3 small">
+                    <div class="col-4">
+                        <div class="text-muted">Țintă</div>
+                        <div class="fw-bold">@t.CalorieTarget kcal</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-muted">Greutate</div>
+                        <div class="fw-bold">@p.WeightKg.ToString("0.0") kg</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-muted">IMC</div>
+                        <div class="fw-bold" style="color:@t.BmiColor">@t.Bmi.ToString("0.0")</div>
+                    </div>
+                </div>
+
+                <div class="text-muted small mb-3">
+                    <i class="bi bi-calendar-check me-1"></i>@card.LoggedDays zile înregistrate · @p.Formula.ToDisplay()
+                </div>
+
+                <div class="mt-auto d-flex gap-2">
+                    <form asp-action="Select" method="post" class="flex-grow-1">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@p.Id" />
+                        <button type="submit" class="btn @(card.IsActive ? "btn-outline-success" : "btn-success") w-100 rounded-pill">
+                            @(card.IsActive ? "Deschide" : "Selectează")
+                        </button>
+                    </form>
+                    <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-outline-secondary rounded-pill" title="Editează" aria-label="Editează profilul @p.Name">
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </a>
+                    @if (Model.Count > 1)
+                    {
+                        <form asp-action="Delete" method="post" onsubmit="return confirm('Ștergi profilul și tot istoricul asociat?')">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <button type="submit" class="btn btn-outline-danger rounded-pill" title="Șterge" aria-label="Șterge profilul @p.Name">
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

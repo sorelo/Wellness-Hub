@@ -1,0 +1,290 @@
+@model FoodIndexModel
+@{
+    ViewData["Title"] = "Catalog alimente";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Catalog alimente</h1>
+        <p class="text-muted mb-0">Valori nutriționale standardizate per 100g (@Model.Foods.Total alimente găsite).</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary rounded-pill" data-bs-toggle="modal" data-bs-target="#importModal">
+            <i class="bi bi-upload me-1"></i>Import CSV / TXT
+        </button>
+        <button class="btn btn-success rounded-pill" data-bs-toggle="modal" data-bs-target="#newFoodModal">
+            <i class="bi bi-plus-lg me-1"></i>Aliment nou
+        </button>
+    </div>
+</div>
+
+<form method="get" class="wh-card p-3 mb-4">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-4">
+            <input type="text" name="q" value="@Model.Query" class="form-control" placeholder="Caută (ex: pui, mar, iaurt)..." />
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select">
+                <option value="">Toate categoriile</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c" selected="@(Model.Category == c)">@c</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="sort" class="form-select">
+                <option value="name" selected="@(Model.Sort == "name")">Alfabetic</option>
+                <option value="calories" selected="@(Model.Sort == "calories")">Calorii crescător</option>
+                <option value="calories_desc" selected="@(Model.Sort == "calories_desc")">Calorii descrescător</option>
+                <option value="protein" selected="@(Model.Sort == "protein")">Bogate în proteine</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <div class="form-check">
+                <input type="checkbox" name="onlyCustom" value="true" checked="@Model.OnlyCustom" class="form-check-input" id="onlyCustom" />
+                <label class="form-check-label small" for="onlyCustom">Doar ale mele</label>
+            </div>
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-success w-100" aria-label="Caută alimente"><i class="bi bi-search" aria-hidden="true"></i></button>
+        </div>
+    </div>
+</form>
+
+<div class="wh-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+                <tr>
+                    <th>Aliment</th>
+                    <th>Categorie</th>
+                    <th class="text-end">Kcal / 100g</th>
+                    <th class="text-end">Proteine</th>
+                    <th class="text-end">Carbo</th>
+                    <th class="text-end">Grăsimi</th>
+                    <th class="text-end">Fibre</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model.Foods.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@f.Name</div>
+                            @if (f.ServingGrams is not null)
+                            {
+                                <div class="text-muted small">Porție: @(f.ServingName ?? "1 porție") (@f.ServingGrams g)</div>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge bg-body-secondary text-body border">@f.Category</span>
+                            @if (f.IsCustom)
+                            {
+                                <span class="badge bg-success-subtle text-success ms-1">Personal</span>
+                            }
+                        </td>
+                        <td class="text-end fw-bold">@f.Calories.ToString("0")</td>
+                        <td class="text-end">@f.Protein.ToString("0.0") g</td>
+                        <td class="text-end">@f.Carbs.ToString("0.0") g</td>
+                        <td class="text-end">@f.Fat.ToString("0.0") g</td>
+                        <td class="text-end text-muted">@f.Fiber.ToString("0.0") g</td>
+                        <td class="text-end">
+                            @if (f.IsCustom)
+                            {
+                                var inv = System.Globalization.CultureInfo.InvariantCulture;
+                                <div class="d-inline-flex align-items-center gap-2">
+                                    <button type="button" class="btn btn-link text-secondary btn-sm p-0"
+                                            title="Editează" aria-label="Editează alimentul @f.Name"
+                                            data-bs-toggle="modal" data-bs-target="#editFoodModal"
+                                            data-id="@f.Id"
+                                            data-name="@f.Name"
+                                            data-category="@f.Category"
+                                            data-calories="@f.Calories.ToString(inv)"
+                                            data-protein="@f.Protein.ToString(inv)"
+                                            data-carbs="@f.Carbs.ToString(inv)"
+                                            data-fat="@f.Fat.ToString(inv)"
+                                            data-fiber="@f.Fiber.ToString(inv)"
+                                            data-serving-grams="@(f.ServingGrams?.ToString(inv) ?? "")"
+                                            data-serving-name="@(f.ServingName ?? "")">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </button>
+                                    <form asp-action="DeleteFood" method="post" onsubmit="return confirm('Ștergi alimentul?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@f.Id" />
+                                        <button type="submit" class="btn btn-link text-danger btn-sm p-0" aria-label="Șterge alimentul @f.Name"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                    </form>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.Foods.TotalPages > 1)
+{
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+            @for (var i = 1; i <= Model.Foods.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.Foods.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Foods" asp-route-q="@Model.Query" asp-route-category="@Model.Category"
+                       asp-route-onlyCustom="@Model.OnlyCustom" asp-route-sort="@Model.Sort" asp-route-page="@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
+
+<!-- Modal Aliment Nou -->
+<div class="modal fade" id="newFoodModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Adaugă aliment personal (per 100g)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="CreateFood" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body row g-3">
+                    <div class="col-8">
+                        <label class="form-label small fw-semibold">Nume</label>
+                        <input name="Name" class="form-control" required />
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Categorie</label>
+                        <input name="Category" value="Altele" class="form-control" required />
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Calorii</label>
+                        <input name="Calories" type="number" step="0.1" min="0" max="1000" class="form-control" required />
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Proteine (g)</label>
+                        <input name="Protein" type="number" step="0.1" min="0" max="100" value="0" class="form-control" />
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Carbohidrați (g)</label>
+                        <input name="Carbs" type="number" step="0.1" min="0" max="100" value="0" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Grăsimi (g)</label>
+                        <input name="Fat" type="number" step="0.1" min="0" max="100" value="0" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Fibre (g)</label>
+                        <input name="Fiber" type="number" step="0.1" min="0" max="100" value="0" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success rounded-pill px-4">Salvează</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Import CSV -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Importă alimente din CSV / TXT</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="ImportFoods" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <p class="small text-muted">
+                        Acceptă formatul simplu <code>nume,calorii</code> (ca în <code>alimente.txt</code> din Java) sau formatul complet
+                        <code>Nume;Categorie;Calorii;Proteine;Carbo;Grasimi;Fibre</code>.
+                    </p>
+                    <input type="file" name="file" accept=".csv,.txt" class="form-control" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success rounded-pill px-4">Importă</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editare Aliment -->
+<div class="modal fade" id="editFoodModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Editează aliment personal</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="UpdateFood" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editFoodId" />
+                <div class="modal-body row g-3">
+                    <div class="col-8">
+                        <label class="form-label small fw-semibold">Nume</label>
+                        <input name="Name" id="editFoodName" class="form-control" required />
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Categorie</label>
+                        <input name="Category" id="editFoodCategory" class="form-control" required />
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Calorii</label>
+                        <input name="Calories" id="editFoodCalories" type="number" step="0.1" min="0" max="1000" class="form-control" required />
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Proteine (g)</label>
+                        <input name="Protein" id="editFoodProtein" type="number" step="0.1" min="0" max="100" class="form-control" />
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Carbohidrați (g)</label>
+                        <input name="Carbs" id="editFoodCarbs" type="number" step="0.1" min="0" max="100" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Grăsimi (g)</label>
+                        <input name="Fat" id="editFoodFat" type="number" step="0.1" min="0" max="100" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Fibre (g)</label>
+                        <input name="Fiber" id="editFoodFiber" type="number" step="0.1" min="0" max="100" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Porție uzuală (g)</label>
+                        <input name="ServingGrams" id="editFoodServingGrams" type="number" step="1" min="1" max="2000" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Nume porție</label>
+                        <input name="ServingName" id="editFoodServingName" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success rounded-pill px-4">Salvează modificările</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById("editFoodModal")?.addEventListener("show.bs.modal", e => {
+        const b = e.relatedTarget;
+        if (!b) return;
+        document.getElementById("editFoodId").value = b.dataset.id;
+        document.getElementById("editFoodName").value = b.dataset.name;
+        document.getElementById("editFoodCategory").value = b.dataset.category;
+        document.getElementById("editFoodCalories").value = b.dataset.calories;
+        document.getElementById("editFoodProtein").value = b.dataset.protein;
+        document.getElementById("editFoodCarbs").value = b.dataset.carbs;
+        document.getElementById("editFoodFat").value = b.dataset.fat;
+        document.getElementById("editFoodFiber").value = b.dataset.fiber;
+        document.getElementById("editFoodServingGrams").value = b.dataset.servingGrams || "";
+        document.getElementById("editFoodServingName").value = b.dataset.servingName || "";
+    });
+</script>
+}

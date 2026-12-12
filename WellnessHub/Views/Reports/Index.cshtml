@@ -1,0 +1,44 @@
+@model ReportModel
+@{
+    ViewData["Title"] = "Rapoarte & Email";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Rapoarte &amp; Notificări Email</h1>
+        <p class="text-muted mb-0">
+            Destinatar profil: <strong>@(Model.Profile.Email ?? "nesetat")</strong>
+            @if (string.IsNullOrWhiteSpace(Model.Profile.Email))
+            {
+                <a asp-controller="Profile" asp-action="Edit" asp-route-id="@Model.Profile.Id" class="ms-1 small">(adaugă email)</a>
+            }
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <div class="btn-group">
+            <a asp-action="Index" asp-route-period="day" class="btn btn-sm @(Model.Period == "day" ? "btn-success" : "btn-outline-secondary")">Zilnic</a>
+            <a asp-action="Index" asp-route-period="week" class="btn btn-sm @(Model.Period == "week" ? "btn-success" : "btn-outline-secondary")">Săptămânal</a>
+            <a asp-action="Index" asp-route-period="month" class="btn btn-sm @(Model.Period == "month" ? "btn-success" : "btn-outline-secondary")">Lunar</a>
+        </div>
+
+        <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <i class="bi bi-printer me-1"></i>Print / PDF
+        </button>
+
+        <form asp-action="SendEmail" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="period" value="@Model.Period" />
+            <button type="submit" class="btn btn-success btn-sm rounded-pill px-3">
+                <i class="bi bi-send me-1"></i>Trimite pe email
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="wh-card p-4">
+    <div class="small text-muted mb-3 no-print">
+        Subiect email: <strong>@Model.Subject</strong>
+    </div>
+    @Html.Raw(Model.Html)
+</div>

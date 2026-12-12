@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "Politica de cookies";
+}
+
+<div class="wh-card p-4 p-md-5 mx-auto" style="max-width:860px">
+    <h1 class="h3 fw-bold mb-2">Politica de cookies</h1>
+    <p class="text-muted small mb-4">Conform Directivei ePrivacy (2002/58/CE) și Legii nr. 506/2004 (România)</p>
+
+    <div class="alert alert-success small">
+        <strong>Fără cookie-uri de urmărire sau publicitate:</strong> Wellness Hub folosește <strong>exclusiv cookie-uri strict necesare</strong>
+        pentru autentificare și securitate (protecție CSRF). Conform art. 4 alin. (5) din Legea nr. 506/2004, cookie-urile strict
+        necesare pentru furnizarea serviciului solicitat de utilizator sunt exceptate de la obligația de consimțământ prealabil.
+    </div>
+
+    <h2 class="h5 fw-bold mt-4">Cookie-urile utilizate</h2>
+    <div class="table-responsive">
+        <table class="table table-sm table-bordered small align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Nume cookie</th>
+                    <th>Tip</th>
+                    <th>Scop</th>
+                    <th>Durată</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>.AspNetCore.Cookies</code></td>
+                    <td>Strict necesar</td>
+                    <td>Menține sesiunea autentificată și profilul activ selectat.</td>
+                    <td>Sesiune / 30 zile (dacă bifați „Ține-mă minte”)</td>
+                </tr>
+                <tr>
+                    <td><code>.AspNetCore.Antiforgery.*</code></td>
+                    <td>Strict necesar</td>
+                    <td>Protejează formularele împotriva atacurilor CSRF (Cross-Site Request Forgery).</td>
+                    <td>Sesiune</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="h5 fw-bold mt-4">Analiză trafic și servicii terțe</h2>
+    <p class="small">
+        Aplicația <strong>nu utilizează</strong> Google Analytics, Meta Pixel sau alte scripturi de urmărire comportamentală.
+        Puteți bloca sau șterge cookie-urile din setările browserului dumneavoastră, însă acest lucru va împiedica autentificarea în cont.
+    </p>
+</div>

@@ -1,0 +1,240 @@
+@model ProgressModel
+@{
+    ViewData["Title"] = "Progres & Stare";
+    var t = Model.Targets;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Progres &amp; Stare de bine</h1>
+        <p class="text-muted mb-0">Urmărește greutatea, IMC-ul, somnul, pașii și starea de spirit.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="wh-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">Evoluția greutății (90 zile)</h2>
+                @if (Model.StartWeight is { } sw && Model.CurrentWeight is { } cw)
+                {
+                    var diff = cw - sw;
+                    <span class="badge @(diff <= 0 ? "bg-success-subtle text-success" : "bg-info-subtle text-info") fs-6">
+                        @sw.ToString("0.0") &rarr; @cw.ToString("0.0") kg (@diff.ToString("+0.0;-0.0;0") kg)
+                    </span>
+                }
+            </div>
+            <canvas id="weightChart" height="110"></canvas>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="wh-card p-4 mb-3">
+            <div class="wh-stat-label">Indicele de masă corporală (IMC)</div>
+            <div class="d-flex align-items-baseline gap-2 mt-1">
+                <span class="display-6 fw-bold" style="color:@t.BmiColor">@t.Bmi.ToString("0.0")</span>
+                <span class="fw-semibold" style="color:@t.BmiColor">@t.BmiCategory</span>
+            </div>
+            <div class="small text-muted mt-1">Greutate sănătoasă estimată: @t.IdealWeightMin – @t.IdealWeightMax kg</div>
+            @if (t.WeeksToTarget is { } weeks && Model.Profile.TargetWeightKg is { } tw)
+            {
+                <div class="small text-success mt-2 fw-semibold">
+                    <i class="bi bi-flag me-1"></i>~@weeks săptămâni până la @tw.ToString("0.0") kg
+                </div>
+            }
+        </div>
+
+        <div class="wh-card p-4">
+            <h2 class="h6 fw-bold mb-3">Înregistrează cântărire</h2>
+            <form asp-action="LogWeight" method="post">
+                @Html.AntiForgeryToken()
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small">Data</label>
+                        <input asp-for="NewWeight.Date" type="date" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">Greutate (kg)</label>
+                        <input asp-for="NewWeight.WeightKg" type="number" step="0.1" min="30" max="300" class="form-control form-control-sm" required />
+                    </div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-5">
+                        <label class="form-label small">Talie (cm)</label>
+                        <input asp-for="NewWeight.WaistCm" type="number" step="0.5" min="40" max="250" class="form-control form-control-sm" placeholder="opțional" />
+                    </div>
+                    <div class="col-7">
+                        <label class="form-label small">Notă</label>
+                        <input asp-for="NewWeight.Note" class="form-control form-control-sm" placeholder="ex: dimineața" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success btn-sm w-100 rounded-pill">Salvează cântărirea</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="wh-card p-4">
+            <h2 class="h5 fw-bold mb-3">Jurnal de stare &amp; somn</h2>
+            <form asp-action="SaveWellness" method="post">
+                @Html.AntiForgeryToken()
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Data</label>
+                        <input asp-for="Wellness.Date" type="date" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Pași</label>
+                        <input asp-for="Wellness.Steps" type="number" min="0" max="100000" step="100" class="form-control" placeholder="ex: 8500" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Ore de somn</label>
+                        <input asp-for="Wellness.SleepHours" type="number" step="0.5" min="0" max="24" class="form-control" placeholder="ex: 7.5" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Calitate somn (1-5)</label>
+                        <select asp-for="Wellness.SleepQuality" class="form-select">
+                            <option value="">—</option>
+                            @for (var i = 1; i <= 5; i++) { <option value="@i">@i / 5</option> }
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Dispoziție</label>
+                        <select asp-for="Wellness.Mood" class="form-select">
+                            <option value="">—</option>
+                            <option value="1">1 - Foarte slabă</option>
+                            <option value="2">2 - Slabă</option>
+                            <option value="3">3 - Neutră</option>
+                            <option value="4">4 - Bună</option>
+                            <option value="5">5 - Excelentă</option>
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Energie (1-5)</label>
+                        <select asp-for="Wellness.Energy" class="form-select">
+                            <option value="">—</option>
+                            @for (var i = 1; i <= 5; i++) { <option value="@i">@i</option> }
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Stres (1-5)</label>
+                        <select asp-for="Wellness.Stress" class="form-select">
+                            <option value="">—</option>
+                            @for (var i = 1; i <= 5; i++) { <option value="@i">@i</option> }
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Note</label>
+                        <textarea asp-for="Wellness.Notes" rows="2" class="form-control" placeholder="Cum te-ai simțit azi?"></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success rounded-pill px-4">Salvează starea</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="wh-card p-4">
+            <h2 class="h5 fw-bold mb-3">Istoric recent (ultimele 14 zile)</h2>
+            @if (Model.WellnessHistory.Count == 0)
+            {
+                <div class="text-muted small">Nu există înregistrări de stare încă.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="small text-muted">
+                            <tr>
+                                <th>Data</th>
+                                <th>Somn</th>
+                                <th>Dispoziție</th>
+                                <th>Energie / Stres</th>
+                                <th class="text-end">Pași</th>
+                                <th style="width:36px"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var w in Model.WellnessHistory)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@w.Date.ToShortRo()</td>
+                                    <td>@(w.SleepHours is { } sh ? $"{sh:0.#} h" : "—")</td>
+                                    <td>@DisplayExtensions.MoodLabel(w.Mood)</td>
+                                    <td class="small text-muted">E:@(w.Energy?.ToString() ?? "-") · S:@(w.Stress?.ToString() ?? "-")</td>
+                                    <td class="text-end">@(w.Steps?.ToString("N0") ?? "—")</td>
+                                    <td class="text-end">
+                                        <form asp-action="DeleteWellness" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@w.Id" />
+                                            <button type="submit" class="btn btn-link text-danger btn-sm p-0" title="Șterge" aria-label="Șterge înregistrarea din @w.Date.ToShortRo()"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        @if (Model.Weights.Count > 0)
+        {
+            <div class="wh-card p-4 mt-4">
+                <h2 class="h5 fw-bold mb-3">Istoric cântăriri</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="small text-muted">
+                            <tr>
+                                <th>Data</th>
+                                <th>Greutate</th>
+                                <th>Talie</th>
+                                <th>Notă</th>
+                                <th style="width:36px"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var wt in Model.Weights.OrderByDescending(x => x.Date).Take(15))
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@wt.Date.ToEuDate()</td>
+                                    <td>@wt.WeightKg.ToString("0.0") kg</td>
+                                    <td>@(wt.WaistCm is { } cm ? $"{cm:0.0} cm" : "—")</td>
+                                    <td class="small text-muted">@(wt.Note ?? "—")</td>
+                                    <td class="text-end">
+                                        <form asp-action="DeleteWeight" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@wt.Id" />
+                                            <button type="submit" class="btn btn-link text-danger btn-sm p-0" title="Șterge" aria-label="Șterge cântărirea din @wt.Date.ToEuDate()"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    if (window.Chart) {
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Weights.Select(w => w.Date.ToShortRo())));
+        const values = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Weights.Select(w => w.WeightKg)));
+        const targetWeight = @(Model.Profile.TargetWeightKg?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null");
+        const datasets = [{ label: "Greutate (kg)", data: values, borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.12)", fill: true, tension: 0.3 }];
+        if (targetWeight !== null && labels.length > 0) {
+            datasets.push({ label: "Țintă", data: labels.map(() => targetWeight), borderColor: "#0ea5e9", borderDash: [6, 6], pointRadius: 0 });
+        }
+        new Chart(document.getElementById("weightChart"), {
+            type: "line",
+            data: { labels, datasets },
+            options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+        });
+    }
+</script>
+}

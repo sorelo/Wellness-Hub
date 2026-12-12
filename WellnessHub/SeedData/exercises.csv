@@ -1,0 +1,45 @@
+# Catalog exercitii Wellness Hub - valori MET (Compendium of Physical Activities)
+# kcal arse = MET x greutate(kg) x durata(ore)
+# Format: Nume;Categorie;MET
+Mers lejer (4 km/h);Cardio;3.0
+Mers alert (6 km/h);Cardio;4.3
+Mers pe munte / drumeție;Cardio;6.0
+Alergare ușoară (8 km/h);Cardio;8.3
+Alergare (10 km/h);Cardio;9.8
+Alergare rapidă (12 km/h);Cardio;11.8
+Ciclism lejer (16 km/h);Cardio;6.0
+Ciclism moderat (20 km/h);Cardio;8.0
+Ciclism intens (25+ km/h);Cardio;10.0
+Bicicletă staționară moderat;Cardio;6.8
+Înot lejer;Cardio;6.0
+Înot intens (craul);Cardio;9.8
+Sărit coarda;Cardio;11.0
+Eliptică;Cardio;5.0
+Aparat de vâslit;Cardio;7.0
+Urcat scări;Cardio;8.8
+Patinaj;Cardio;7.0
+Schi;Cardio;7.0
+Antrenament cu greutăți (moderat);Forță;3.5
+Antrenament cu greutăți (intens);Forță;6.0
+Calistenie (flotări, tracțiuni);Forță;3.8
+CrossFit;Forță;8.0
+HIIT;Forță;8.0
+Kettlebell;Forță;9.8
+Yoga;Flexibilitate;2.5
+Pilates;Flexibilitate;3.0
+Stretching;Flexibilitate;2.3
+Tai Chi;Flexibilitate;3.0
+Fotbal;Sporturi;7.0
+Baschet;Sporturi;6.5
+Volei;Sporturi;4.0
+Tenis;Sporturi;7.3
+Tenis de masă;Sporturi;4.0
+Badminton;Sporturi;5.5
+Handbal;Sporturi;8.0
+Box / sac de box;Sporturi;7.8
+Arte marțiale;Sporturi;10.3
+Dans (aerobic / zumba);Sporturi;6.5
+Escaladă;Sporturi;8.0
+Grădinărit;Activități zilnice;3.8
+Curățenie în casă;Activități zilnice;3.3
+Joacă cu copiii;Activități zilnice;4.0

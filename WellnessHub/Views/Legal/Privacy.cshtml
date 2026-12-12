@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Politica de confidențialitate (GDPR)";
+}
+
+<div class="wh-card p-4 p-md-5 mx-auto" style="max-width:860px">
+    <h1 class="h3 fw-bold mb-2">Politica de confidențialitate</h1>
+    <p class="text-muted small mb-4">Ultima actualizare: 26.11.2026 · Conform Regulamentului (UE) 2016/679 (GDPR)</p>
+
+    <h2 class="h5 fw-bold mt-4">1. Operatorul de date</h2>
+    <ul class="small">
+        <li><strong>Denumire proiect:</strong> Wellness Hub (aplicație locală / localhost)</li>
+        <li><strong>Email contact:</strong> <a href="mailto:contact@wellnesshub.local">contact@wellnesshub.local</a></li>
+    </ul>
+
+    <h2 class="h5 fw-bold mt-4">2. Ce date colectăm și de ce (Minimizarea datelor)</h2>
+    <p class="small">Colectăm exclusiv datele strict necesare pentru funcționarea jurnalului de nutriție și wellness:</p>
+    <ul class="small">
+        <li><strong>Date de cont:</strong> nume afișat, adresă de email și parolă (stocată exclusiv criptat/hash PBKDF2, niciodată în clar) — necesare pentru autentificare (Art. 6 alin. 1 lit. b GDPR).</li>
+        <li><strong>Date de profil și sănătate (Art. 9 GDPR):</strong> data nașterii, sexul biologic, înălțimea, greutatea, nivelul de activitate, obiectivul caloric și, opțional, procentul de grăsime corporală, somnul, pașii și starea de spirit. Aceste date sunt prelucrate <strong>exclusiv pe baza consimțământului dumneavoastră explicit</strong> pentru calculul BMR/TDEE și urmărirea progresului personal.</li>
+        <li><strong>Email de profil (opțional):</strong> folosit doar dacă activați notificările sau trimiteți manual un raport.</li>
+    </ul>
+
+    <h2 class="h5 fw-bold mt-4">3. Stocare, securitate și transferuri către terți</h2>
+    <p class="small">
+        În configurația implicită, datele sunt stocate local într-o bază de date SQLite pe dispozitivul dumneavoastră.
+        Nu vindem, nu închiriem și nu partajăm datele dumneavoastră cu agenții de publicitate sau brokeri de date.
+        Nu folosim servicii de analiză a traficului (ex. Google Analytics) și nici cookie-uri de urmărire.
+    </p>
+
+    <h2 class="h5 fw-bold mt-4">4. Durata de stocare</h2>
+    <p class="small">
+        Datele sunt păstrate până la ștergerea profilului sau a contului de către dumneavoastră.
+        Puteți șterge oricând un profil din pagina <a asp-controller="Profile" asp-action="Index">Profiluri</a> sau întregul cont din <a asp-controller="Account" asp-action="Security">Securitate cont</a>.
+    </p>
+
+    <h2 class="h5 fw-bold mt-4">5. Drepturile dumneavoastră (GDPR)</h2>
+    <ul class="small">
+        <li><strong>Dreptul de acces și portabilitate (Art. 15, 20):</strong> puteți vizualiza și exporta datele în format CSV din pagina <em>Statistici</em>.</li>
+        <li><strong>Dreptul la rectificare (Art. 16):</strong> puteți modifica oricând datele profilului.</li>
+        <li><strong>Dreptul la ștergere / „de a fi uitat” (Art. 17):</strong> puteți șterge profilul sau contul, moment în care toate datele asociate sunt eliminate definitiv.</li>
+        <li><strong>Dreptul de retragere a consimțământului (Art. 7):</strong> puteți dezactiva notificările pe email sau șterge profilul în orice moment.</li>
+        <li><strong>Dreptul de a depune o plângere:</strong> la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (<strong>ANSPDCP</strong>, <a href="https://www.dataprotection.ro" target="_blank" rel="noopener noreferrer">www.dataprotection.ro</a>).</li>
+    </ul>
+</div>
